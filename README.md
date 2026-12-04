@@ -193,6 +193,10 @@ The standards mapping in priority 3 has a working draft in `docs/standards-map.m
 
 The minimum exchange model in priority 4 has a first working draft in `docs/exchange-model.md`.
 
+A first prototype runs the prequalification exchange of that draft between simulated systems, and is in a repository of its own at <https://github.com/openassurance-nz/openassurance-prototype>.
+
+It is a simulation built from one codebase, it claims no conformance, and it is not evidence of interoperability.
+
 ## Domains
 
 - OpenAssurance: https://openassurance.nz
