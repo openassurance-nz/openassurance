@@ -1,7 +1,7 @@
 # OpenAssurance Minimum Exchange Model
 
 **Status:** Working draft towards v0.1  
-**Last reviewed:** October 2026
+**Last reviewed:** December 2026
 
 ## 1. Purpose
 
@@ -415,6 +415,14 @@ Its subject MUST carry:
 
 The document itself MUST be linked through `relatedResource` with a digest, and a verifier that uses the document MUST check the digest.
 
+The document stays where the holder keeps it, and a verifier fetches it from the address in the record without identifying itself.
+
+A holder that needs to limit who reads a document SHOULD give it an address that cannot be guessed, and MAY stop serving it, and v0.1 defines no other control on access to a linked document.
+
+An evidence record MAY carry a summary of what the document states, such as the limit of an insurance cover and the date its period ends.
+
+A fact that an objective criterion is checked against MUST be carried as a value a system can read, such as an amount with its currency, and not as words.
+
 An evidence record MUST state whether the document carries its source's own digital signature.
 
 A verifier MUST NOT treat an evidence record as carrying the source's signature unless it has checked that signature itself.
@@ -684,6 +692,14 @@ An exporting system SHOULD therefore provide, alongside the file, a rendering th
 
 The rendering MUST NOT name a particular verification service as the only way to verify, and carries no authority of its own.
 
+**Proposed.**
+
+A holder MAY offer the rendering as a page at an address under its own domain, and MAY give that address in a presentation, in a `rendering` member that carries the address and its media type.
+
+A page is not a record: a receiving system verifies the records it was sent, MUST NOT treat what a page says as verified, and MUST NOT require a page.
+
+Reading a page at the holder's end tells the holder that it was read, which checking a status list never tells an issuer, and the holder can close the page, which is why a recipient relies on the file it received and never on the page.
+
 ### 11.3 What a receiving system must not require
 
 A conforming system MUST NOT require the issuer, the subject, the holder, or the sender of a record to hold an account with it, to be a customer or tenant of its provider, or to install its software, as a condition of receiving and verifying that record.
@@ -748,6 +764,7 @@ A receiving system MAY:
 
 - accept without review a file that answers a request the recipient sent, identified by the request's `jti` and `nonce` as `exchange-model/extensions.md` section 5.4 describes;
 - accept a file whose issuer it recognises;
+- accept a record about the recipient itself that is issued by an organisation to which the recipient has presented records, such as the assessment a relying organisation issues after a request;
 - hold for review by a person, or refuse, a file that verifies but whose issuer it does not recognise.
 
 A presentation is signed by the holder that assembled it, so for a presentation the recipient MAY judge by the holder, by the issuers of the records inside it, or by both.
@@ -811,8 +828,10 @@ A verification result MUST report the four questions separately, with authentici
 - signature: verified, failed, or not checked, with the reason;
 - issuer binding: confirmed, asserted only, or not checked;
 - currency: current, not yet valid, expired, suspended, revoked, superseded, or unknown;
-- recognition: recognised, not recognised, or not evaluated;
+- recognition: recognised, not recognised, not applicable, or not evaluated;
 - requirement: met, not met, needs assessment by a person, or not evaluated.
+
+Recognition is a question about a third party's assertion, so it is not applicable to a record that the party presenting it issued about itself, such as an evidence record or a declaration, or to a requirement record.
 
 A conforming system MUST NOT present a single combined result without making each of the four available.
 
@@ -932,7 +951,7 @@ Its detail is drafted in `exchange-model/extensions.md` sections 3 and 5, which 
 A system that claims the class as a requester:
 
 - states what it requires as requirement records, which say what must be demonstrated, and never as a questionnaire;
-- asks with a signed request that pins those records, delivered as section 11.5 describes;
+- asks with a signed request that carries and pins those records, delivered as one file as section 11.5 describes;
 - accepts a presentation of records the holder already holds, with its submission map, and MUST NOT require a response in any structure of its own, or require a holder to restate what a record it presents already says;
 - MUST NOT make the completion of a form, a questionnaire, or a portal of its own a condition of responding, though it MAY offer one as an interface to a holder that has no system;
 - follows up only on requirements that remain undemonstrated, and MUST NOT ask again about a requirement it has determined to be met;
@@ -971,7 +990,7 @@ These are unresolved in this draft and should be settled before v0.1 is finalise
 Choices between alternatives that the standards map bears on are recorded as decisions in `decisions.md`, and the points below are unfinished drafting and things only implementation can settle.
 
 - **The Open Badges proof format.** Open Badges 3.0 requires RS256 as a minimum, a `typ` of `JWT`, and validity carried in the `nbf` and `exp` claims, none of which matches the envelope in section 8.1, and section 8.1 currently asks verifiers to accept both; whether that is tolerable, or whether achievement records should use the Open Badges vocabulary under the common envelope, needs settling by implementation, under decision D4;
-- **A working spike.** None of this has been implemented, and one attestation issued, exported, and verified by two independent open-source libraries would settle more than further drafting;
+- **A working spike.** A first prototype has run the prequalification exchange of `exchange-model/examples.md` section 3 between simulated systems built from one codebase, which settled several points of drafting and is not evidence of interoperability, and one record issued, exported, and verified by two independent open-source libraries would still settle more than further drafting;
 - **Domain continuity.** A lapsed domain that is re-registered by someone else, while the register still lists it, would pass the binding check in section 7.5, and a verifier that has seen an issuer before SHOULD be warned when its keys change without continuity;
 - **Signing time.** The time of signing is asserted by the signer, so a compromised key can backdate, and the rule in section 8.3 is weaker than it reads until trusted timestamps or re-issuance after compromise are addressed;
 - **Attestor and issuer liability.** Any attestation carries the risk of being relied on, and that is as true of a reference letter as of a signed record; what is new is that a portable record travels further and lasts longer, and whether stating its scope, period, basis, and validity, with a status entry for withdrawal, keeps that risk where it is today deserves a legal view;

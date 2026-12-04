@@ -2,7 +2,7 @@
 
 **Part of:** `exchange-model.md`  
 **Status:** Illustrative, not normative  
-**Last reviewed:** October 2026
+**Last reviewed:** December 2026
 
 ## 1. Purpose
 
@@ -182,6 +182,10 @@ The buyer still decides what provenance it accepts for that evidence, whether a 
 
 That is why evidence guidance and objective criteria are kept apart.
 
+R2 also says that its objective criteria are the whole of it, with `objectiveCriteriaSufficient`, and so does R3.
+
+That is what lets a system report them as met in section 3.6, and R1 does not say so, which leaves R1 for a person.
+
 **What this comes to.**
 
 - a requirement states an expected outcome, and not a requested document;
@@ -246,6 +250,7 @@ That is why evidence guidance and objective criteria are kept apart.
         "id": "R2",
         "title": "Public liability insurance",
         "mandatory": true,
+        "objectiveCriteriaSufficient": true,
         "statement": "The contractor holds public liability insurance adequate for the work.",
         "evidenceGuidance": {
           "equivalentEvidenceAccepted": true,
@@ -262,6 +267,7 @@ That is why evidence guidance and objective criteria are kept apart.
         "id": "R3",
         "title": "Regulator interventions",
         "mandatory": true,
+        "objectiveCriteriaSufficient": true,
         "statement": "The contractor discloses any regulator notices, warnings, or prosecutions in the previous five years.",
         "evidenceGuidance": {
           "equivalentEvidenceAccepted": true,
@@ -351,7 +357,8 @@ It is signed JSON and not a record, and its header names the key that signed it.
     {
       "id": "https://tidewatercoldstorage.example/requirements/ammonia/versions/3",
       "digestSRI": "sha384-illustrativeDigestValueOnly",
-      "items": ["R1", "R2", "R3", "R4"]
+      "items": ["R1", "R2", "R3", "R4"],
+      "record": "data:application/vc+jwt,eyJhbGciOiJFUzI1NiIs...requirements-ammonia-v3"
     }
   ],
   "replyTo": "https://tidewatercoldstorage.example/openassurance/inbox"
@@ -360,14 +367,15 @@ It is signed JSON and not a record, and its header names the key that signed it.
 
 The request does not restate the requirements.
 
-It pins the exact version by identifier and by a digest of the requirement record's file, and that file goes with it.
+It carries the requirement record in its signed form, shortened here, and pins the exact version by identifier and by a digest of that record's file.
 
 ```text
-prequalification-request.jwt                 the signed request
-tidewater-ammonia-requirements-v3.vc.jwt     the requirement record it refers to
+prequalification-request.jwt     the signed request, carrying the requirement record it refers to
 ```
 
-Tidewater's system finds Ridgeline's inbox through its discovery record, which section 6 shows, and posts both files to it.
+A request is one file, so Ridgeline's system can check all of it when it arrives.
+
+Tidewater's system finds Ridgeline's inbox through its discovery record, which section 6 shows, and posts the file to it.
 
 Nobody at Tidewater attaches anything, and nobody at Ridgeline fills in a form.
 
@@ -451,6 +459,8 @@ The insurer has not issued a signed record, so the supplier carries its certific
 
 The supplier signs the record, the certificate is hash-linked, and the record says plainly that the document carries no signature from its source.
 
+The limit is carried as an amount and a currency, because R2's objective criterion is checked against it and a system cannot check words.
+
 ```json
 {
   "@context": [
@@ -473,7 +483,7 @@ The supplier signs the record, the certificate is hash-linked, and the record sa
     "sourceSigned": false,
     "summary": {
       "cover": "Public liability",
-      "limit": "NZD 10,000,000",
+      "limit": { "amount": 10000000, "currency": "NZD" },
       "periodEnd": "2027-03-31"
     }
   },
@@ -638,7 +648,7 @@ Presentation             addressed to Tidewater; nonce and request identifier ma
 Record                   Signature    Issuer binding   Current      Recognised
 Assessment               verified     confirmed        current      recognised
 Insurance evidence       verified *   confirmed        current **   not applicable
-Director's declaration   verified     confirmed        current      self-declaration
+Director's declaration   verified     confirmed        current      not applicable
 
 *  the supplier's signature; the document carries no signature from its source
 ** the period stated in the document; the buyer may confirm it with the source
@@ -1228,7 +1238,7 @@ Nothing has been re-entered, the supplier has joined nothing, and the decision i
 
 Tidewater stated requirements and asked no questions, Ridgeline presented records it already held, and what Tidewater created in turn is one more record Ridgeline can reuse.
 
-Two files went from one system to the other, one came back, and the supplier kept the buyer's actual decision, any corrective action, and the evidence that it was accepted as closed.
+One file went from one system to the other, one came back, and the supplier kept the buyer's actual decision, any corrective action, and the evidence that it was accepted as closed.
 
 The exchange does not stop when documents have moved.
 

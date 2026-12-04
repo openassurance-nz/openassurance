@@ -1,7 +1,7 @@
 # OpenAssurance Decisions and Open Questions
 
 **Status:** Working register  
-**Last reviewed:** October 2026
+**Last reviewed:** December 2026
 
 ## 1. Purpose
 
@@ -153,17 +153,27 @@ The parts to test are whether a count of unresolved requests, without their iden
 
 Status: open.
 
-Applied as a working assumption in `exchange-model.md` section 6.4, and in `exchange-model/extensions.md` sections 3 and 10.
+A first prototype of the exchange found three things the likely path had left unsaid, and each was settled the simplest way.
+
+A requirement record gave a system no way to tell a requirement whose objective criteria are the whole of it from one that also calls for judgement, so a requirement now says so, and a system reports any other requirement whose criteria are satisfied as needing assessment by a person.
+
+A fact that an objective criterion is checked against is carried as a value a system can read and not as words, and a system that meets a criterion type it does not know leaves the requirement for a person.
+
+No criterion was added for how old a declaration may be, because whether a declaration is recent enough is the relying organisation's judgement, and it asks for a new one as a follow-up where it is not.
+
+Applied as a working assumption in `exchange-model.md` sections 6.4 and 6.5, and in `exchange-model/extensions.md` sections 3 and 10.
 
 ### D12. Request object and response binding
 
 The question is how a relying organisation asks another organisation for assurance records without making an interactive protocol, a portal, or a shared platform a precondition.
 
-Likely path: a small signed JSON request, delivered to the recipient's inbox or sent as a file, which states requirements and is never a questionnaire, identifies the requester and the recipient, carries a unique identifier, a nonce, a purpose, the engagement, and an expiry, and references the exact requirement records that apply by identifier and digest; a presentation made in response carries records the holder already holds, refers to the request and its nonce, and may map the records presented to individual requirement identifiers, as an index and never as a claim that a requirement is met; a response never restates the contents of those records in a structure made for one requester, so no response record type is defined; the relying organisation assesses what it was given, and a follow-up request refers to the earlier request, selects only the requirements that remain undemonstrated, and says what further assurance is sought; the request is not a verifiable credential; interactive implementations translate the same transaction into OpenID for Verifiable Presentations and DCQL, and no second requirement model is defined.
+Likely path: a small signed JSON request, delivered to the recipient's inbox or sent as a file, which states requirements and is never a questionnaire, identifies the requester and the recipient, carries a unique identifier, a nonce, a purpose, the engagement, and an expiry, and carries the exact requirement records that apply, pinning each by identifier and digest, so that a request is one file; a presentation made in response carries records the holder already holds, refers to the request and its nonce, and may map the records presented to individual requirement identifiers, as an index and never as a claim that a requirement is met; a response never restates the contents of those records in a structure made for one requester, so no response record type is defined; the relying organisation assesses what it was given, and a follow-up request refers to the earlier request, selects only the requirements that remain undemonstrated, and says what further assurance is sought; the request is not a verifiable credential; interactive implementations translate the same transaction into OpenID for Verifiable Presentations and DCQL, and no second requirement model is defined.
 
 This would change if implementation showed that the OpenID request object could be used unchanged for a message delivered outside an OAuth exchange, in which case the separate request would be dropped.
 
 Status: open.
+
+An earlier draft sent the requirement record as a file beside the request, and that was set aside when a first prototype showed that the request could not be checked until the record had arrived, that the order of two deliveries then mattered, and that an inbox had to decide what to do with a requirement record that arrived on its own.
 
 Applied as a working assumption in `exchange-model/extensions.md` section 5, with the follow-up request in its section 5.7.
 
@@ -183,6 +193,8 @@ This would change if recipients could not operate an inbox on those terms, in wh
 
 Status: open.
 
+A recipient may also accept a record about itself from an organisation to which it has presented records, which is how a relying organisation's assessment reaches the supplier it assessed, and a first prototype showed that the other acceptance rules did not cover it.
+
 Applied as a working assumption in `exchange-model.md` sections 11.4 and 11.5, and in `exchange-model/extensions.md` section 5.6.
 
 ### D14. Forms and questionnaires
@@ -199,7 +211,13 @@ This would change if scheme operators and buyers, asked during Phase 1, would no
 
 Status: open.
 
-Applied as a working assumption in `exchange-model.md` section 11.3, in `exchange-model/extensions.md` sections 3 and 5.7, and in section 5.4 of the OpenPrequal profile.
+A holder may give, in a presentation, the address of a page at its own end where a person at the recipient can read what was presented, which is the rendering of `exchange-model.md` section 11.2.
+
+Answering a request with a page of answers in place of the records was considered and set aside, because nothing on a page is signed by the party that made the statement, a page can change or close after it was relied on, and a person would have to enter what it says again.
+
+A document behind an evidence record already stays at the holder's end, linked by a digest, and that is where keeping information at its source fits the model without change.
+
+Applied as a working assumption in `exchange-model.md` sections 6.5, 11.2, and 11.3, in `exchange-model/extensions.md` sections 3 and 5.7, and in section 5.4 of the OpenPrequal profile.
 
 ### D15. The conformance boundary
 

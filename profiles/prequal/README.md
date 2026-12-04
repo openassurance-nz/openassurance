@@ -147,7 +147,7 @@ The judgement stays with the assessor wherever judgement is what is needed.
 
 A buyer asks for records with a small signed request that names the engagement and pins the exact version of the requirements it refers to, and it goes from the buyer's system to the supplier's, with nobody filling in a form.
 
-Where either has no system, two files attached to an email are enough to carry it, which is the floor and not the intended experience.
+Where either has no system, one file attached to an email is enough to carry it, which is the floor and not the intended experience.
 
 The supplier's response maps the records it presents to the requirements they are offered against, as an index for the buyer and never as a claim that a requirement is met.
 

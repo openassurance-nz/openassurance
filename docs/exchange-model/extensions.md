@@ -2,7 +2,7 @@
 
 **Part of:** `exchange-model.md`  
 **Status:** Working draft; sections 3 and 5 are proposed for v0.1 as the Request exchange class, and the rest is not proposed for v0.1  
-**Last reviewed:** September 2026
+**Last reviewed:** December 2026
 
 ## 1. Purpose
 
@@ -87,6 +87,14 @@ An objective criterion is a named type, such as a minimum insurance limit, a loo
 
 The list of types grows only where a genuinely objective test recurs.
 
+Each type names the claim it is checked against, and that claim is carried as a value and not as words, as `exchange-model.md` section 6.5 requires, so that a system reads an amount and a currency and does not interpret a sentence.
+
+A system that meets a criterion of a type it does not know leaves the requirement for a person, and MUST NOT report it as met or as not met for that reason.
+
+A period criterion is checked against the period a declaration states, and a system reports the date to which that period runs.
+
+Whether a declaration made some months ago is recent enough is for the relying organisation, which asks for a new one as a follow-up where it is not, and no criterion is defined for it.
+
 A condition that only one source can satisfy, such as a practising licence issued by the Electrical Workers Registration Board, is a condition on who issued the evidence.
 
 It MUST be written as an objective criterion, and never as an example of evidence.
@@ -101,7 +109,15 @@ A DCQL match does not mean that a requirement is met.
 
 Everything else is for a person, and a conforming system MUST NOT report a requirement as met on the strength of its objective criteria alone where the requirement also calls for judgement.
 
+**Proposed.**
+
+A requirement says which kind it is: a requirement whose objective criteria are the whole of it carries `objectiveCriteriaSufficient` with the value true, and a system MAY report such a requirement as met when every criterion is satisfied.
+
+Where that member is absent, a system reports a requirement whose criteria are satisfied as needing assessment by a person, so that the cautious reading is the default.
+
 A requirement MAY name a category from a published set of topics, such as the twelve in WorkSafe New Zealand's risk-based prequalification template, so that evidence organised for one buyer can be found by another.
+
+How a holder's system finds the records that may be relevant to a requirement is its own business and is not standardised, and no record is required to carry a category.
 
 **Working assumption, decision D8.**
 
@@ -219,7 +235,11 @@ The request does not restate the requirements.
 
 The digest is computed over the secured form of the requirement record, which is the exact content of its file, so that no canonical form of JSON is needed and there can be no later doubt about what was asked.
 
-A conforming exchange MUST NOT depend on fetching a requirement record from anywhere: the record accompanies the request, or the recipient already holds it.
+A request MUST carry each requirement record it references, in its secured form, as a `data:` address in a `record` member beside the identifier and the digest, which is how a presentation carries the records inside it.
+
+A request is therefore one file, which a recipient can check in full when it arrives.
+
+A conforming exchange MUST NOT depend on fetching a requirement record from anywhere, or on the order in which files arrive.
 
 A request MAY carry a DCQL query derived from the requirement records, as section 5.5 describes.
 
@@ -231,6 +251,8 @@ A request MUST be secured as a JSON Web Signature, signed with a key that the re
 
 The `typ` header is `oa-request+jwt`, and a conforming recipient MUST support ES256.
 
+A request is posted to an inbox with the media type `application/oa-request+jwt`, which has not been registered.
+
 ### 5.3 Verifying a request
 
 A recipient checks the following, in this order, before it considers disclosing anything.
@@ -239,7 +261,7 @@ A recipient checks the following, in this order, before it considers disclosing 
 2. The requester's issuer binding, as `exchange-model.md` section 7.5 describes.
 3. That `aud` names the recipient.
 4. That the request has not expired, and that its `jti` has not been seen before.
-5. The signature of each requirement record referenced.
+5. The signature of each requirement record the request carries.
 6. That each requirement record matches the digest in the request.
 
 The holder then decides.
@@ -286,16 +308,15 @@ A match does not mean that a requirement is met.
 
 ### 5.6 Delivery
 
-Between systems, the requester posts the request, with the requirement records it refers to, to the recipient's inbox, as `exchange-model.md` section 11.5 describes, and the response is posted to the address in `replyTo`.
+Between systems, the requester posts the request, which carries the requirement records it refers to, to the recipient's inbox, as `exchange-model.md` section 11.5 describes, and the response is posted to the address in `replyTo`.
 
 ```text
-prequalification-request.jwt                 the signed request
-tidewater-ammonia-requirements-v3.vc.jwt     the requirement record it refers to
+prequalification-request.jwt     the signed request, carrying the requirement record it refers to
 ```
 
 No portal is involved, nobody fills in a form, and neither party joins anything.
 
-Where either party has no system, the same two files attached to an email are enough, which is the floor.
+Where either party has no system, the same file attached to an email is enough, which is the floor.
 
 `examples.md` section 3 works through a whole transaction, from the requirement to the assessment that closes it.
 
